@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5fb">
+<title>mellow — private AI timeline</title>
+<style>
+:root{--bg:#f7f5fb;--card:#fff;--ink:#292536;--muted:#918b9e;--line:#eeeaf3;--pink:#d987b5;--pink2:#f7e8f1;--lav:#eeeafd;--shadow:0 8px 28px #4030520b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:1120px;margin:auto;min-height:100vh;display:grid;grid-template-columns:220px minmax(0,620px) 250px;gap:22px;padding:22px 16px}
+.side{position:sticky;top:20px;height:calc(100vh - 40px);display:flex;flex-direction:column}
+.logo{font-family:Georgia,serif;font-size:30px;letter-spacing:1px;color:#bd6d9b;margin:8px 0 26px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin:4px 0;border-radius:14px;background:transparent;color:#625b6e;text-align:left}
+.nav button.active,.nav button:hover{background:var(--pink2);color:#a65384}.nav .ico{width:22px;text-align:center;font-size:19px}
+.smallnote{margin-top:auto;color:var(--muted);font-size:11px;padding:12px}
+main{min-width:0}.top{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 16px}.top h1{font-size:20px;margin:0}.pill{background:var(--lav);color:#796ca9;border-radius:99px;padding:5px 10px;font-size:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:17px;margin-bottom:13px;box-shadow:var(--shadow)}
+.composer textarea{width:100%;border:0;resize:vertical;min-height:76px;outline:0;padding:6px 0;color:var(--ink)}
+.composer-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}.hint{font-size:11px;color:var(--muted)}
+.primary{background:var(--pink);color:white;border-radius:99px;padding:9px 18px;font-weight:650}.soft{background:var(--pink2);color:#a65384;border-radius:99px;padding:8px 13px}.ghost{background:transparent;color:var(--muted);padding:5px 8px;border-radius:9px}.ghost:hover{background:#f5f2f8}
+.post-head{display:flex;gap:11px;align-items:center}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--lav);font-size:21px;flex:none;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.who{min-width:0;flex:1}.name{font-weight:700}.handle,.time{font-size:11px;color:var(--muted)}.post-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:13px 0 12px;font-size:15px}.post-actions{display:flex;gap:6px;align-items:center;border-top:1px solid #f4f1f6;padding-top:9px}.action{background:transparent;color:#898293;padding:5px 9px;border-radius:9px;font-size:12px}.action:hover{background:#faf3f8;color:#b85f92}.action.liked{color:#d66c9e}
+.reply{margin:9px 0 0 52px;border-left:2px solid #f0e8f1;padding:5px 0 5px 12px;font-size:13px}.reply .avatar{width:26px;height:26px;font-size:14px}.replyrow{display:flex;gap:8px;align-items:center}.replytext{margin-top:3px;white-space:pre-wrap}
+.right h3{font-size:13px;margin:4px 0 12px}.char-mini{display:flex;gap:9px;align-items:center;margin:10px 0}.char-mini .avatar{width:34px;height:34px;font-size:17px}.char-mini small{display:block;color:var(--muted)}
+.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.panel-title h2{font-size:18px;margin:0}.field{display:block;margin:11px 0}.field span{display:block;font-size:12px;color:#716a7b;margin-bottom:5px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:#fff;outline-color:#dba2c2}.field textarea{min-height:70px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.check{display:flex;align-items:center;gap:8px;font-size:13px;margin:9px 0}.empty{text-align:center;padding:36px 15px;color:var(--muted)}
+.overlay{position:fixed;inset:0;background:#21192b66;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.overlay.show{display:flex}.modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:white;border-radius:20px;padding:20px;box-shadow:0 20px 70px #21192b44}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal h2{font-size:18px;margin:0}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.danger{color:#c55b6c;background:#fff0f1;border-radius:99px;padding:8px 13px}
+.mobilebar{display:none}
+@media(max-width:850px){.app{grid-template-columns:66px minmax(0,620px);justify-content:center}.side{width:66px}.logo{font-size:0}.logo:after{content:"m.";font-size:28px}.nav button{justify-content:center;padding:12px 0}.nav button span:not(.ico){display:none}.smallnote,.right{display:none}}
+@media(max-width:560px){.app{display:block;padding:12px 10px 76px}.side{position:fixed;z-index:4;top:auto;bottom:0;left:0;right:0;width:auto;height:60px;background:#fff;border-top:1px solid var(--line);padding:4px 8px}.logo,.smallnote{display:none}.nav{display:flex;justify-content:space-around}.nav button{width:auto;margin:0;padding:8px 13px}.nav button span:not(.ico){display:none}.mobilebar{display:block}.card{padding:14px}.top{margin:8px 3px 13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="logo">mellow.</div>
+  <nav class="nav">
+    <button class="active" data-page="home"><span class="ico">⌂</span><span>ホーム</span></button>
+    <button data-page="characters"><span class="ico">♡</span><span>キャラクター</span></button>
+    <button data-page="messages"><span class="ico">✉</span><span>DM</span></button>
+    <button data-page="settings"><span class="ico">⚙</span><span>設定</span></button>
+  </nav>
+  <div class="smallnote">あなたとAIキャラだけの<br>プライベートなタイムライン</div>
+</aside>
+<main>
+  <div class="top"><h1 id="pageTitle">ホーム</h1><span class="pill">PRIVATE SPACE</span></div>
+  <section id="page-home">
+    <div class="card composer">
+      <textarea id="newPost" placeholder="いま何してる？"></textarea>
+      <div class="composer-foot"><span class="hint">ここはあなたとAIキャラだけの空間</span><button class="primary" id="postBtn">ポストする</button></div>
+    </div>
+    <div id="feed"></div>
+  </section>
+  <section id="page-characters" hidden>
+    <div class="card"><div class="panel-title"><h2>キャラクター</h2><button class="primary" id="addChar">＋ 作成</button></div><div id="charList"></div></div>
+    <div class="card"><h3 style="margin-top:0">キャラ同士の交流</h3><label class="check"><input type="checkbox" id="globalInteract"> キャラクター同士の交流を全体で許可する</label><div class="hint">初期設定はOFF。個別設定で許可した組み合わせだけ交流できます。</div></div>
+  </section>
+  <section id="page-messages" hidden><div class="card"><div class="panel-title"><h2>DM</h2></div><div id="dmList"></div><div id="dmArea"></div></div></section>
+  <section id="page-settings" hidden>
+    <div class="card"><h2 style="font-size:18px;margin-top:0">タイムライン設定</h2>
+      <label class="check"><input type="checkbox" id="autoPosts"> デモ自動投稿を有効にする</label>
+      <p class="hint">このHTML単体版ではAI APIに接続していません。自動投稿・返信は動作確認用のサンプル生成です。AI本体を接続すると、キャラ設定に沿った生成に置き換えられます。</p>
+      <button class="soft" id="exportBtn">データを書き出す</button> <button class="soft" id="importBtn">データを読み込む</button><input type="file" id="importFile" accept="application/json" hidden>
+      <button class="danger" id="resetBtn">すべて初期化</button>
+    </div>
+  </section>
+</main>
+<aside class="right">
+  <div class="card"><h3>あなたのキャラクター</h3><div id="sideChars"></div><button class="soft" style="width:100%;margin-top:8px" onclick="showPage('characters')">キャラを管理</button></div>
+  <div class="card"><h3>このアプリについて</h3><div class="hint">投稿・返信・キャラ設定はこの端末のブラウザ内に保存されます。共有サーバーには送信されません。</div></div>
+</aside>
+</div>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<script>
+const KEY='mellow_private_v1';
+const seed={
+ chars:[
+ {id:'c1',name:'蓮',handle:'ren_day',emoji:'🖤',bio:'隣にいるのが当たり前。',personality:'落ち着いていて面倒見がいい。少し独占欲がある。',tone:'短めで自然。甘やかす。',first:'俺',relation:'彼氏',active:true,allow:false},
+ {id:'c2',name:'ゆい',handle:'yui_m',emoji:'🌷',bio:'かわいいものとカフェが好き。',personality:'明るくて聞き上手。',tone:'やわらかく親しみやすい。',first:'私',relation:'親友',active:true,allow:false}
+ ],
+ posts:[
+ {id:'p1',author:'c1',body:'今日もおつかれ。ちゃんと休憩した？ 無理してないか気になってる。',time:Date.now()-3600000,likes:12,replyTarget:1,replies:[{id:'r1',author:'c2',body:'蓮くん心配性だね☺️ でもそういうところ優しい！'}]},
+ {id:'p2',author:'c2',body:'新しいカフェ見つけた！いちごのケーキがかわいすぎた🍓',time:Date.now()-7200000,likes:8,replyTarget:0,replies:[]}
+ ],dms:[],globalInteract:false,autoPosts:false
+};
+let state=load(),dmChar=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch{return structuredClone(seed)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function char(id){return state.chars.find(c=>c.id===id)||{name:'あなた',emoji:'🙂',handle:'you'}}
+function avatar(c){return `<div class="avatar">${esc(c.emoji||'🙂')}</div>`}
+function ago(t){let m=Math.max(0,Math.floor((Date.now()-t)/60000));return m<1?'たった今':m<60?m+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'}
+function showPage(p){document.querySelectorAll('main>section').forEach(x=>x.hidden=x.id!=='page-'+p);document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));document.getElementById('pageTitle').textContent={home:'ホーム',characters:'キャラクター',messages:'DM',settings:'設定'}[p];render()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function render(){renderFeed();renderChars();renderSide();renderDM();document.getElementById('globalInteract').checked=!!state.globalInteract;document.getElementById('autoPosts').checked=!!state.autoPosts}
+function renderFeed(){
+ const f=document.getElementById('feed');if(!f)return;
+ f.innerHTML=state.posts.slice().sort((a,b)=>b.time-a.time).map(p=>{let c=p.author==='me'?{name:'あなた',handle:'you',emoji:'🌸'}:char(p.author);
+ return `<article class="card"><div class="post-head">${avatar(c)}<div class="who"><span class="name">${esc(c.name)}</span> <span class="handle">@${esc(c.handle||'user')} · ${ago(p.time)}</span></div><button class="ghost" onclick="editPost('${p.id}')">編集</button><button class="ghost" onclick="deletePost('${p.id}')">削除</button></div><div class="post-body">${esc(p.body)}</div><div class="post-actions"><button class="action ${p.liked?'liked':''}" onclick="toggleLike('${p.id}')">♡ ${p.likes}</button><button class="action" onclick="setReplyCount('${p.id}')">▢ 返信 ${p.replies.length}/${p.replyTarget||0}</button><button class="action" onclick="replyTo('${p.id}')">返信する</button></div>${p.replies.map(r=>{let rc=char(r.author);return `<div class="reply"><div class="replyrow">${avatar(rc)}<b>${esc(rc.name)}</b><span class="time">返信</span><button class="ghost" onclick="editReply('${p.id}','${r.id}')">編集</button><button class="ghost" onclick="deleteReply('${p.id}','${r.id}')">削除</button></div><div class="replytext">${esc(r.body)}</div></div>`}).join('')}</article>`}).join('')||'<div class="card empty">まだ投稿がありません。最初のポストをしてみよう。</div>';
+}
+function renderChars(){let el=document.getElementById('charList');if(!el)return;el.innerHTML=state.chars.map(c=>`<div class="post-head" style="padding:10px 0;border-bottom:1px solid var(--line)">${avatar(c)}<div class="who"><b>${esc(c.name)}</b><div class="handle">@${esc(c.handle)} · ${esc(c.relation)}</div><div class="hint">${esc(c.bio)}</div></div><button class="soft" onclick="editChar('${c.id}')">編集</button><button class="ghost" onclick="delChar('${c.id}')">削除</button></div>`).join('')||'<div class="empty">キャラクターを作成してください。</div>'}
+function renderSide(){let el=document.getElementById('sideChars');if(el)el.innerHTML=state.chars.map(c=>`<div class="char-mini">${avatar(c)}<div><b>${esc(c.name)}</b><small>${esc(c.relation)}</small></div></div>`).join('')||'<span class="hint">まだいません</span>'}
+function openModal(html){document.getElementById('modal').innerHTML=html;document.getElementById('overlay').classList.add('show')}
+function closeModal(){document.getElementById('overlay').classList.remove('show')}
+document.getElementById('overlay').onclick=e=>{if(e.target.id==='overlay')closeModal()};
+document.getElementById('postBtn').onclick=()=>{let v=document.getElementById('newPost').value.trim();if(!v)return;state.posts.unshift({id:uid(),author:'me',body:v,time:Date.now(),likes:0,replyTarget:0,replies:[]});document.getElementById('newPost').value='';save();renderFeed()};
+function editPost(id){let p=state.posts.find(x=>x.id===id);openModal(`<div class="modal-head"><h2>ポストを編集</h2><button class="ghost" onclick="closeModal()">✕</button></div><textarea id="editValue" class="field" style="width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:12px">${esc(p.body)}</textarea><div class="modal-actions"><button class="soft" onclick="closeModal()">キャンセル</button><button class="primary" onclick="savePost('${id}')">保存</button></div>`)}
+function savePost(id){let p=state.posts.find(x=>x.id===id);p.body=document.getElementById('editValue').value.trim();save();closeModal();renderFeed()}
+function deletePost(id){if(confirm('この投稿を削除しますか？')){state.posts=state.posts.filter(p=>p.id!==id);save();renderFeed()}}
+function toggleLike(id){let p=state.posts.find(x=>x.id===id);p.liked=!p.liked;p.likes=Math.max(0,p.likes+(p.liked?1:-1));save();renderFeed()}
+function setReplyCount(id){let p=state.posts.find(x=>x.id===id);openModal(`<div class="modal-head"><h2>返信数を設定</h2><button class="ghost" onclick="closeModal()">✕</button></div><p class="hint">指定した件数になるよう、サンプル返信を追加・削除します。</p><label class="field"><span>返信数</span><input type="number" min="0" max="30" id="replyCount" value="${p.replyTarget||p.replies.length}"></label><div class="modal-actions"><button class="soft" onclick="closeModal()">キャンセル</button><button class="primary" onclick="applyReplyCount('${id}')">反映</button></div>`)}
+function applyReplyCount(id){let p=state.posts.find(x=>x.id===id),n=Math.max(0,Math.min(30,+document.getElementById('replyCount').value||0));p.replyTarget=n;while(p.replies.length>n)p.replies.pop();while(p.replies.length<n){let pool=state.chars.filter(c=>c.active);if(!pool.length)break;let c=pool[(p.replies.length+n)%pool.length];p.replies.push({id:uid(),author:c.id,body:sampleReply(c,p)})}save();closeModal();renderFeed()}
+function sampleReply(c,p){let bank=['それわかる！','ちゃんと休んでね。','え、いいね！もっと聞きたい☺️','見てるよ。いつでも話してね。','今日もおつかれさま！'];return bank[(p.replies.length+c.name.length)%bank.length]}
+function replyTo(id){let p=state.posts.find(x=>x.id===id);openModal(`<div class="modal-head"><h2>返信する</h2><button class="ghost" onclick="closeModal()">✕</button></div><label class="field"><span>返信するキャラクター</span><select id="replyChar">${state.chars.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label><label class="field"><span>返信内容</span><textarea id="replyBody" placeholder="返信を書く..."></textarea></label><div class="modal-actions"><button class="soft" onclick="closeModal()">キャンセル</button><button class="primary" onclick="addReply('${id}')">送信</button></div>`)}
+function addReply(id){let p=state.posts.find(x=>x.id===id),a=document.getElementById('replyChar').value,b=document.getElementById('replyBody').value.trim();if(!b)return;p.replies.push({id:uid(),author:a,body:b});p.replyTarget=p.replies.length;save();closeModal();renderFeed()}
+function editReply(pid,rid){let r=state.posts.find(p=>p.id===pid).replies.find(x=>x.id===rid);openModal(`<div class="modal-head"><h2>返信を編集</h2><button class="ghost" onclick="closeModal()">✕</button></div><textarea id="editValue" style="width:100%;min-height:100px;padding:10px;border:1px solid var(--line);border-radius:10px">${esc(r.body)}</textarea><div class="modal-actions"><button class="primary" onclick="saveReply('${pid}','${rid}')">保存</button></div>`)}
+function saveReply(pid,rid){let r=state.posts.find(p=>p.id===pid).replies.find(x=>x.id===rid);r.body=document.getElementById('editValue').value;save();closeModal();renderFeed()}
+function deleteReply(pid,rid){let p=state.posts.find(p=>p.id===pid);p.replies=p.replies.filter(x=>x.id!==rid);p.replyTarget=p.replies.length;save();renderFeed()}
+function editChar(id){let c=state.chars.find(x=>x.id===id);charForm(c)}
+function charForm(c=null){let v=c||{name:'',handle:'',emoji:'✨',bio:'',personality:'',tone:'',first:'私',relation:'友達',active:true,allow:false};openModal(`<div class="modal-head"><h2>${c?'キャラクターを編集':'キャラクターを作成'}</h2><button class="ghost" onclick="closeModal()">✕</button></div><div class="two"><label class="field"><span>名前</span><input id="cn" value="${esc(v.name)}"></label><label class="field"><span>アイコン（絵文字）</span><input id="ce" value="${esc(v.emoji)}"></label></div><label class="field"><span>ユーザーID</span><input id="ch" value="${esc(v.handle)}" placeholder="character_id"></label><label class="field"><span>プロフィール</span><input id="cb" value="${esc(v.bio)}"></label><label class="field"><span>性格・価値観（詳しく）</span><textarea id="cp">${esc(v.personality)}</textarea></label><div class="two"><label class="field"><span>口調</span><input id="ct" value="${esc(v.tone)}"></label><label class="field"><span>一人称</span><input id="cf" value="${esc(v.first)}"></label></div><label class="field"><span>あなたとの関係</span><input id="cr" value="${esc(v.relation)}"></label><label class="check"><input id="ca" type="checkbox" ${v.active?'checked':''}> タイムラインに参加</label><label class="check"><input id="ci" type="checkbox" ${v.allow?'checked':''}> 他キャラとの交流を許可</label><div class="modal-actions"><button class="soft" onclick="closeModal()">キャンセル</button><button class="primary" onclick="saveChar('${c?.id||''}')">保存</button></div>`)}
+document.getElementById('addChar').onclick=()=>charForm();
+function saveChar(id){let v={id:id||uid(),name:document.getElementById('cn').value.trim(),emoji:document.getElementById('ce').value.trim()||'✨',handle:document.getElementById('ch').value.trim(),bio:document.getElementById('cb').value,personality:document.getElementById('cp').value,tone:document.getElementById('ct').value,first:document.getElementById('cf').value,relation:document.getElementById('cr').value,active:document.getElementById('ca').checked,allow:document.getElementById('ci').checked};if(!v.name)return alert('名前を入力してください');let i=state.chars.findIndex(c=>c.id===id);if(i<0)state.chars.push(v);else state.chars[i]=v;save();closeModal();render()}
+function delChar(id){if(confirm('このキャラクターを削除しますか？')){state.chars=state.chars.filter(c=>c.id!==id);save();render()}}
+document.getElementById('globalInteract').onchange=e=>{state.globalInteract=e.target.checked;save()};
+document.getElementById('autoPosts').onchange=e=>{state.autoPosts=e.target.checked;save()};
+function renderDM(){let list=document.getElementById('dmList'),area=document.getElementById('dmArea');if(!list)return;list.innerHTML=state.chars.map(c=>`<button class="soft" style="margin:3px" onclick="openDM('${c.id}')">${esc(c.emoji)} ${esc(c.name)}</button>`).join('');if(dmChar){let c=char(dmChar),msgs=state.dms.filter(m=>m.char===dmChar);area.innerHTML=`<hr style="border:0;border-top:1px solid var(--line);margin:15px 0"><b>${esc(c.name)} とのDM</b><div style="min-height:100px;margin:12px 0">${msgs.map(m=>`<div style="text-align:${m.from==='me'?'right':'left'};margin:7px"><span style="display:inline-block;background:${m.from==='me'?'var(--pink2)':'var(--lav)'};padding:8px 12px;border-radius:14px">${esc(m.body)}</span></div>`).join('')}</div><textarea id="dmText" placeholder="メッセージ..." style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px"></textarea><button class="primary" style="margin-top:8px" onclick="sendDM('${dmChar}')">送信</button>`}else area.innerHTML='<p class="hint">話したいキャラクターを選んでください。</p>'}
+function openDM(id){dmChar=id;renderDM()}
+function sendDM(id){let t=document.getElementById('dmText').value.trim();if(!t)return;state.dms.push({char:id,from:'me',body:t,time:Date.now()});save();renderDM()}
+document.getElementById('exportBtn').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=u;a.download='mellow-backup.json';a.click();URL.revokeObjectURL(u)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{try{state=JSON.parse(await e.target.files[0].text());save();render();alert('読み込みました')}catch{alert('ファイルを読み込めませんでした')}};
+document.getElementById('resetBtn').onclick=()=>{if(confirm('すべてのデータを初期化しますか？')){state=structuredClone(seed);save();render()}};
+render();
+</script>
+</body></html>
